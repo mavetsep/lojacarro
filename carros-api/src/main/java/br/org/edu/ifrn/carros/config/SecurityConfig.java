@@ -1,0 +1,99 @@
+package br.org.edu.ifrn.carros.config;
+import br.org.edu.ifrn.carros.security.JwtService;
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.web.SecurityFilterChain;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.List;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(AbstractHttpConfigurer::disable)   // API stateless com Bearer token, sem cookies
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(a -> a
+                .requestMatchers("/error").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/auth/me").authenticated()
+                // Consulta publica de veiculos; alteracoes somente ADMIN.
+                .requestMatchers(HttpMethod.GET, "/carros", "/carros/*", "/carros/*/foto").permitAll()
+                .requestMatchers("/carros/**").hasRole("ADMIN")
+                // Modulos administrativos. Regras de CLIENT para test-drives serao
+                // implementadas na etapa de agendamentos (por enquanto somente ADMIN).
+                // Test drives: CLIENT agenda e cuida dos proprios; ADMIN gerencia todos.
+                // (a posse do agendamento e verificada no service)
+                .requestMatchers(HttpMethod.POST, "/test-drives").hasRole("CLIENT")
+                .requestMatchers(HttpMethod.GET, "/test-drives/meus").hasRole("CLIENT")
+                .requestMatchers(HttpMethod.GET, "/test-drives/*").hasAnyRole("CLIENT", "ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/test-drives/*/cancelar").hasAnyRole("CLIENT", "ADMIN")
+                .requestMatchers("/test-drives", "/test-drives/**").hasRole("ADMIN")
+                .requestMatchers("/usuarios/**", "/vendas/**",
+                        "/contabilidade/**", "/adm/**").hasRole("ADMIN")
+                // Padrao seguro: qualquer rota nao prevista exige ADMIN.
+                .anyRequest().hasRole("ADMIN"))
+            .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor())));
+        return http.build();
+    }
+
+    private JwtAuthenticationConverter conversor() {
+        JwtAuthenticationConverter c = new JwtAuthenticationConverter();
+        c.setJwtGrantedAuthoritiesConverter(jwt -> {
+            String perfil = jwt.getClaimAsString("perfil");
+            return perfil == null ? List.of() : List.of(new SimpleGrantedAuthority("ROLE_" + perfil));
+        });
+        return c;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
+
+    @Bean
+    public SecretKey jwtSecretKey(@Value("${app.jwt.secret:}") String segredo) {
+        if (segredo == null || segredo.isBlank()) {
+            throw new IllegalStateException("JWT_SECRET nao definido. Defina a variavel de ambiente JWT_SECRET "
+                    + "(minimo 32 caracteres, o mesmo valor no carros-api e no logs-api) ou app.jwt.secret em local.properties.");
+        }
+        byte[] bytes = segredo.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 32) {
+            throw new IllegalStateException("JWT_SECRET deve ter pelo menos 32 caracteres.");
+        }
+        return new SecretKeySpec(bytes, "HmacSHA256");
+    }
+
+    @Bean
+    public JwtEncoder jwtEncoder(SecretKey jwtSecretKey) {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(jwtSecretKey));
+    }
+
+    @Bean
+    public JwtDecoder jwtDecoder(SecretKey jwtSecretKey) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSecretKey)
+                .macAlgorithm(MacAlgorithm.HS256).build();
+        OAuth2TokenValidator<Jwt> validador = new DelegatingOAuth2TokenValidator<>(
+                new JwtTimestampValidator(Duration.ZERO),
+                new JwtIssuerValidator(JwtService.EMISSOR));
+        decoder.setJwtValidator(validador);
+        return decoder;
+    }
+}
