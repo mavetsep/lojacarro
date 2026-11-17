@@ -24,6 +24,16 @@ public final class SecurityUtils {
         return auth != null && auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
     }
 
+    public static boolean temPerfil(String perfil) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> ("ROLE_" + perfil).equals(a.getAuthority()));
+    }
+
+    public static boolean isFuncionario() {
+        return isAdmin() || temPerfil("GERENTE") || temPerfil("VENDEDOR");
+    }
+
     /** ID do usuario autenticado ou null. */
     public static Long idAtual() {
         Jwt jwt = jwtAtual();
