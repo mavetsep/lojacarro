@@ -72,6 +72,13 @@ public class TestDriveService {
         if (cliente.getPerfil() != br.org.edu.ifrn.carros.model.Perfil.CLIENT)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Agendamento precisa ser para um CLIENT.");
 
+        // Um cliente nao pode manter dois agendamentos futuros para o mesmo carro.
+        if (repository.existsByUsuarioIdAndCarroIdAndStatusAndDataHoraAfter(
+                cliente.getId(), carro.getId(), StatusTestDrive.AGENDADO, horario.agora())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Este cliente ja tem um test drive agendado para este veiculo.");
+        }
+
         // 2) Verificacao amigavel...
         if (repository.existsByCarroIdAndSlotAtivo(carro.getId(), request.dataHora())) {
             throw conflitoDeHorario();

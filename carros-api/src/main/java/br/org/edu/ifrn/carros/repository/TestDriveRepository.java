@@ -13,6 +13,8 @@ import java.util.Optional;
 
 public interface TestDriveRepository extends JpaRepository<TestDrive, Long>, JpaSpecificationExecutor<TestDrive> {
     boolean existsByCarroIdAndSlotAtivo(Long carroId, LocalDateTime slotAtivo);
+    boolean existsByUsuarioIdAndCarroIdAndStatusAndDataHoraAfter(Long usuarioId, Long carroId,
+            StatusTestDrive status, LocalDateTime dataHora);
     List<TestDrive> findByUsuarioIdOrderByDataHoraDesc(Long usuarioId);
     List<TestDrive> findByCarroIdAndStatusAndDataHoraAfter(Long carroId, StatusTestDrive status, LocalDateTime depoisDe);
 
