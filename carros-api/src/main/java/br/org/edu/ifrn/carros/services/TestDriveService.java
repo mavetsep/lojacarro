@@ -51,6 +51,12 @@ public class TestDriveService {
     @Transactional
     public TestDriveResponse criar(TestDriveRequest request) {
         Long clienteId = SecurityUtils.idAtual();
+        if (SecurityUtils.isFuncionario() && request.clienteId() != null)
+            clienteId = request.clienteId();
+        if (!SecurityUtils.isFuncionario() && request.clienteId() != null && !request.clienteId().equals(clienteId))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cliente so pode agendar para si.");
+        if (SecurityUtils.isFuncionario() && request.clienteId() == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe clienteId para agendar.");
         horario.validar(request.dataHora());   // 400 (nao acessa o banco)
 
         // 1) Trava a linha do carro (SELECT ... FOR UPDATE). Assim, dois pedidos para o mesmo carro
@@ -62,7 +68,9 @@ public class TestDriveService {
                     "Este veiculo nao esta disponivel para test drive (situacao: " + carro.getStatus() + ").");
         }
         Usuario cliente = usuarios.findById(clienteId).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario do token nao existe mais."));
+                new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cliente nao encontrado."));
+        if (cliente.getPerfil() != br.org.edu.ifrn.carros.model.Perfil.CLIENT)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Agendamento precisa ser para um CLIENT.");
 
         // 2) Verificacao amigavel...
         if (repository.existsByCarroIdAndSlotAtivo(carro.getId(), request.dataHora())) {
@@ -111,7 +119,7 @@ public class TestDriveService {
     public TestDriveResponse cancelar(Long id) {
         TestDrive td = buscarParaAlterar(id);
         exigirAtivo(td);
-        if (!SecurityUtils.isAdmin() && !td.getDataHora().isAfter(horario.agora())) {
+        if (!SecurityUtils.isFuncionario() && !td.getDataHora().isAfter(horario.agora())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O horario deste test drive ja passou e nao pode ser cancelado.");
         }
         td.cancelar();
@@ -170,7 +178,7 @@ public class TestDriveService {
     }
 
     private static TestDrive verificarDono(TestDrive td) {
-        if (!SecurityUtils.isAdmin() && !td.getUsuarioId().equals(SecurityUtils.idAtual())) {
+        if (!SecurityUtils.isFuncionario() && !td.getUsuarioId().equals(SecurityUtils.idAtual())) {
             throw naoEncontrado();
         }
         return td;
