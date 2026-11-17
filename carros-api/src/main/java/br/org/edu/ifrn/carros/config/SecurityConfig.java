@@ -36,20 +36,18 @@ public class SecurityConfig {
                 .requestMatchers("/error").permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/auth/me").authenticated()
-                // Consulta publica de veiculos; alteracoes somente ADMIN.
+                // Visitantes podem consultar carros. Funcionarios podem gerenciar.
                 .requestMatchers(HttpMethod.GET, "/carros", "/carros/*", "/carros/*/foto").permitAll()
-                .requestMatchers("/carros/**").hasRole("ADMIN")
-                // Modulos administrativos. Regras de CLIENT para test-drives serao
-                // implementadas na etapa de agendamentos (por enquanto somente ADMIN).
-                // Test drives: CLIENT agenda e cuida dos proprios; ADMIN gerencia todos.
-                // (a posse do agendamento e verificada no service)
-                .requestMatchers(HttpMethod.POST, "/test-drives").hasRole("CLIENT")
-                .requestMatchers(HttpMethod.GET, "/test-drives/meus").hasRole("CLIENT")
-                .requestMatchers(HttpMethod.GET, "/test-drives/*").hasAnyRole("CLIENT", "ADMIN")
-                .requestMatchers(HttpMethod.PATCH, "/test-drives/*/cancelar").hasAnyRole("CLIENT", "ADMIN")
-                .requestMatchers("/test-drives", "/test-drives/**").hasRole("ADMIN")
-                .requestMatchers("/usuarios/**", "/vendas/**",
-                        "/contabilidade/**", "/adm/**").hasRole("ADMIN")
+                .requestMatchers("/carros/**").hasAnyRole("ADMIN", "GERENTE", "VENDEDOR")
+                // Clientes cuidam dos seus agendamentos. Funcionarios cuidam de todos.
+                .requestMatchers(HttpMethod.POST, "/test-drives").hasAnyRole("ADMIN", "GERENTE", "VENDEDOR", "CLIENT")
+                .requestMatchers(HttpMethod.GET, "/test-drives/meus").hasAnyRole("ADMIN", "GERENTE", "VENDEDOR", "CLIENT")
+                .requestMatchers(HttpMethod.GET, "/test-drives/*").hasAnyRole("ADMIN", "GERENTE", "VENDEDOR", "CLIENT")
+                .requestMatchers(HttpMethod.PATCH, "/test-drives/*/cancelar").hasAnyRole("ADMIN", "GERENTE", "VENDEDOR", "CLIENT")
+                .requestMatchers("/test-drives", "/test-drives/**").hasAnyRole("ADMIN", "GERENTE", "VENDEDOR")
+                .requestMatchers("/usuarios/**", "/vendas/**").hasAnyRole("ADMIN", "GERENTE", "VENDEDOR")
+                // Financeiro e administracao ficam restritos ao administrador.
+                .requestMatchers("/contabilidade/**", "/adm/**").hasRole("ADMIN")
                 // Padrao seguro: qualquer rota nao prevista exige ADMIN.
                 .anyRequest().hasRole("ADMIN"))
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor())));
