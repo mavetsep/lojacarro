@@ -1,0 +1,7 @@
+local.properties
+.env
+.idea/
+target/
+*.log
+*.tmp
+uploads/

@@ -1,0 +1,7 @@
+# Copie para local.properties (ignorado pelo Git) ou use variaveis de ambiente.
+# O mesmo app.jwt.secret (minimo 32 caracteres) deve ser usado em carros-api e logs-api.
+app.jwt.secret=TROQUE-POR-UM-SEGREDO-ALEATORIO-COM-MAIS-DE-32-CARACTERES
+# Primeiro administrador (opcional; criado somente se ainda nao existir):
+app.admin.nome=Administrador
+app.admin.email=admin@exemplo.local
+app.admin.password=TROQUE-POR-UMA-SENHA-FORTE
