@@ -81,7 +81,28 @@ export default function App() {
       </div>
     </div>
     {dialog?.type==='login'&&<AuthModal onClose={()=>setDialog(null)} onLogin={async(email,senha)=>{const d=await api('/auth/login',{method:'POST',body:JSON.stringify({email,senha})});sessionStorage.setItem('lojacarro_token',d.token);setToken(d.token);setDialog(null);alert('Login realizado!')}} onRegister={async data=>{await api('/auth/register',{method:'POST',body:JSON.stringify(data)});alert('Conta criada! Faça login.')}} />}
-    {dialog?.type==='car'&&<CarModal data={dialog.data} onClose={()=>setDialog(null)} onSave={d=>run(()=>api(dialog.data?'/carros/'+dialog.data.id:'/carros',{method:dialog.data?'PUT':'POST',body:JSON.stringify(d)}),'Veículo salvo com sucesso!')}/>}
+    {dialog?.type==='car'&&<CarModal data={dialog.data} onClose={()=>setDialog(null)} onSave={async(d,file)=>{
+      try {
+        const carro = await api(dialog.data?'/carros/'+dialog.data.id:'/carros',{
+          method:dialog.data?'PUT':'POST',body:JSON.stringify(d)
+        })
+        if (file) {
+          const dados = new FormData()
+          dados.append('arquivo',file)
+          try {
+            await api('/carros/'+carro.id+'/foto',{method:'POST',body:dados})
+          } catch (erro) {
+            alert('Veículo salvo, mas a foto falhou: '+erro.message,'error')
+            setDialog(null)
+            await refresh()
+            return
+          }
+        }
+        setDialog(null)
+        alert('Veículo salvo com sucesso!')
+        await refresh()
+      } catch(erro) { alert(erro.message,'error') }
+    }}/>}
     {dialog?.type==='car-info'&&<Dialog title="Detalhes do veículo" onClose={()=>setDialog(null)}><div className="detail-car"><div className="car-image large">{dialog.data.fotoUrl?<img src={dialog.data.fotoUrl} alt={dialog.data.modelo}/>:<CarFront size={80}/>}</div><h2>{dialog.data.marca} {dialog.data.modelo}</h2><div className="detail-price">{money(dialog.data.preco)}</div><div className="detail-info"><span>Ano <b>{dialog.data.anoModelo||'—'}</b></span><span>Quilometragem <b>{Number(dialog.data.quilometragem||0).toLocaleString('pt-BR')} km</b></span><span>Câmbio <b>{dialog.data.cambio||'—'}</b></span><span>Combustível <b>{dialog.data.combustivel||'—'}</b></span><span>Cor <b>{dialog.data.cor||'—'}</b></span><span>Situação <Status value={dialog.data.status}/></span></div><p className="description">{dialog.data.descricao}</p><button className="btn btn-dark full" onClick={()=>setDialog({type:user?'test':'login',data:dialog.data})}>Agendar test-drive <ArrowRight size={17}/></button></div></Dialog>}
     {dialog?.type==='delete-car'&&<Dialog title="Excluir veículo" onClose={()=>setDialog(null)}><p>Deseja excluir <b>{dialog.data.marca} {dialog.data.modelo}</b> do catálogo?</p><div className="form-actions"><button className="btn btn-outline" onClick={()=>setDialog(null)}>Voltar</button><button className="btn btn-danger" onClick={()=>run(()=>api('/carros/'+dialog.data.id,{method:'DELETE'}),'Veículo excluído.')}>Excluir</button></div></Dialog>}
     {dialog?.type==='user'&&<UserModal data={dialog.data} perfil={user?.perfil} onClose={()=>setDialog(null)} onSave={d=>run(()=>api(dialog.data?'/usuarios/'+dialog.data.id:'/usuarios',{method:dialog.data?'PUT':'POST',body:JSON.stringify(d)}),'Usuário salvo!')}/>}
@@ -94,7 +115,68 @@ function Heading({title,subtitle,action}){return <div className="heading"><div><
 function Stat({label,number,icon:Icon}){return <div className="stat"><div className="stat-icon"><Icon size={21}/></div><span>{label}</span><strong>{number}</strong></div>}
 function CarCard({car,onDetails,onTest,onEdit,onDelete}){return <article className="car-card"><div className="car-image">{car.fotoUrl?<img src={car.fotoUrl} alt={car.modelo}/>:<div className="placeholder"><CarFront size={64} strokeWidth={1}/></div>}<Status value={car.status}/></div><div className="car-body"><div className="car-small">{car.anoModelo||'Ano não informado'} · {car.cambio||'Câmbio não informado'}</div><h3>{car.marca} {car.modelo}</h3><div className="car-desc">{Number(car.quilometragem||0).toLocaleString('pt-BR')} km <span>•</span> {car.combustivel||'—'}</div><div className="card-divider"/><div className="car-price">{money(car.preco)}</div><div className="card-buttons"><button className="btn btn-outline" onClick={onDetails}>Detalhes</button>{car.status==='DISPONIVEL'&&<button className="btn btn-dark" onClick={onTest}>Agendar <ArrowRight size={15}/></button>}</div>{onEdit&&<div className="small-actions"><button onClick={onEdit}><Pencil size={14}/> Editar</button><button onClick={onDelete}><Trash2 size={14}/> Excluir</button></div>}</div></article>}
 function AuthModal({onClose,onLogin,onRegister}){const [mode,setMode]=useState('login');const [form,setForm]=useState({nome:'',email:'',senha:''});const [error,setError]=useState('');const [busy,setBusy]=useState(false);const submit=async e=>{e.preventDefault();setBusy(true);setError('');try{if(mode==='login')await onLogin(form.email,form.senha);else{await onRegister(form);setMode('login');setForm({...form,senha:''})}}catch(err){setError(err.message)}finally{setBusy(false)}};return <Dialog title={mode==='login'?'Entrar na conta':'Criar conta'} onClose={onClose}><p className="modal-intro">Acesse o painel da LojaCarro com seu e-mail e senha.</p><form onSubmit={submit} className="form">{mode==='register'&&<Field label="Nome completo"><Input required value={form.nome} onChange={v=>setForm({...form,nome:v})} placeholder="Seu nome"/></Field>}<Field label="E-mail"><Input required type="email" value={form.email} onChange={v=>setForm({...form,email:v})} placeholder="voce@email.com"/></Field><Field label="Senha"><Input required minLength={8} type="password" value={form.senha} onChange={v=>setForm({...form,senha:v})} placeholder="Pelo menos 8 caracteres"/></Field>{error&&<div className="form-error">{error}</div>}<button disabled={busy} className="btn btn-dark full">{busy?'Aguarde...':mode==='login'?'Entrar':'Criar conta'} <ArrowRight size={17}/></button></form><div className="modal-switch">{mode==='login'?'Ainda não tem conta?':'Já tem uma conta?'} <button onClick={()=>{setMode(mode==='login'?'register':'login');setError('')}}>{mode==='login'?'Cadastre-se':'Fazer login'}</button></div></Dialog>}
-function CarModal({data,onClose,onSave}){const [f,setF]=useState({...blankCar,...data});const set=(k,v)=>setF({...f,[k]:v});const submit=e=>{e.preventDefault();onSave({...f,anoFabricacao:Number(f.anoFabricacao),anoModelo:Number(f.anoModelo),quilometragem:Number(f.quilometragem),preco:Number(f.preco),fotoUrl:undefined,id:undefined})};return <Dialog title={data?'Editar veículo':'Cadastrar veículo'} onClose={onClose}><form className="form" onSubmit={submit}><div className="form-grid">{[['marca','Marca','text'],['modelo','Modelo','text'],['anoFabricacao','Ano de fabricação','number'],['anoModelo','Ano do modelo','number'],['cor','Cor','text'],['quilometragem','Quilometragem','number']].map(([key,label,type])=><Field key={key} label={label}><Input required type={type} min={type==='number'?0:undefined} value={f[key]} onChange={v=>set(key,v)}/></Field>)}<Field label="Combustível"><select value={f.combustivel} onChange={e=>set('combustivel',e.target.value)}>{['FLEX','GASOLINA','ETANOL','DIESEL','ELETRICO','HIBRIDO'].map(v=><option key={v}>{v}</option>)}</select></Field><Field label="Câmbio"><select value={f.cambio} onChange={e=>set('cambio',e.target.value)}>{['MANUAL','AUTOMATICO','AUTOMATIZADO','CVT'].map(v=><option key={v}>{v}</option>)}</select></Field><Field label="Preço (R$)"><Input required type="number" min="0" step=".01" value={f.preco} onChange={v=>set('preco',v)}/></Field><Field label="Situação"><select value={f.status} onChange={e=>set('status',e.target.value)}>{['DISPONIVEL','RESERVADO','VENDIDO'].map(v=><option key={v}>{v}</option>)}</select></Field></div><Field label="Descrição"><textarea rows="3" maxLength="1000" value={f.descricao||''} onChange={e=>set('descricao',e.target.value)}/></Field><div className="form-actions"><button className="btn btn-outline" type="button" onClick={onClose}>Cancelar</button><button className="btn btn-dark">Salvar veículo</button></div></form></Dialog>}
+function CarModal({data,onClose,onSave}){
+  const [f,setF]=useState({...blankCar,...data})
+  const [foto,setFoto]=useState(null)
+  const [erroFoto,setErroFoto]=useState('')
+  const [salvando,setSalvando]=useState(false)
+  const set=(k,v)=>setF({...f,[k]:v})
+  const escolherFoto=e=>{
+    const arquivo=e.target.files?.[0]
+    if (!arquivo) {setFoto(null);setErroFoto('');return}
+    if (!['image/jpeg','image/png','image/webp'].includes(arquivo.type)) {
+      setErroFoto('Escolha uma imagem JPG, PNG ou WebP.')
+      setFoto(null)
+      return
+    }
+    if (arquivo.size>5*1024*1024) {
+      setErroFoto('A imagem deve ter no máximo 5 MB.')
+      setFoto(null)
+      return
+    }
+    setErroFoto('')
+    setFoto(arquivo)
+  }
+  const submit=async e=>{
+    e.preventDefault()
+    if(erroFoto||salvando)return
+    setSalvando(true)
+    try {
+      await onSave({
+        ...f,
+        anoFabricacao:Number(f.anoFabricacao),
+        anoModelo:Number(f.anoModelo),
+        quilometragem:Number(f.quilometragem),
+        preco:Number(f.preco),
+        fotoUrl:undefined,
+        id:undefined
+      },foto)
+    } finally {setSalvando(false)}
+  }
+  return <Dialog title={data?'Editar veículo':'Cadastrar veículo'} onClose={onClose}>
+    <form className="form" onSubmit={submit}>
+      <div className="form-grid">
+        {[['marca','Marca','text'],['modelo','Modelo','text'],['anoFabricacao','Ano de fabricação','number'],['anoModelo','Ano do modelo','number'],['cor','Cor','text'],['quilometragem','Quilometragem','number']].map(([key,label,type])=>
+          <Field key={key} label={label}><Input required type={type} min={type==='number'?0:undefined} value={f[key]} onChange={v=>set(key,v)}/></Field>)}
+        <Field label="Combustível"><select value={f.combustivel} onChange={e=>set('combustivel',e.target.value)}>{['FLEX','GASOLINA','ETANOL','DIESEL','ELETRICO','HIBRIDO'].map(v=><option key={v}>{v}</option>)}</select></Field>
+        <Field label="Câmbio"><select value={f.cambio} onChange={e=>set('cambio',e.target.value)}>{['MANUAL','AUTOMATICO','AUTOMATIZADO','CVT'].map(v=><option key={v}>{v}</option>)}</select></Field>
+        <Field label="Preço (R$)"><Input required type="number" min="0" step=".01" value={f.preco} onChange={v=>set('preco',v)}/></Field>
+        <Field label="Situação"><select value={f.status} onChange={e=>set('status',e.target.value)}>{['DISPONIVEL','RESERVADO','VENDIDO'].map(v=><option key={v}>{v}</option>)}</select></Field>
+      </div>
+      <Field label="Descrição"><textarea rows="3" maxLength="1000" value={f.descricao||''} onChange={e=>set('descricao',e.target.value)}/></Field>
+      <Field label={data?.fotoUrl?'Trocar foto do veículo':'Foto do veículo (opcional)'}>
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={escolherFoto}/>
+      </Field>
+      {foto&&<p className="photo-note">Foto selecionada: {foto.name}</p>}
+      {erroFoto&&<div className="form-error">{erroFoto}</div>}
+      {data?.fotoUrl&&!foto&&<p className="photo-note">A foto atual será mantida se você não escolher outra.</p>}
+      <div className="form-actions">
+        <button className="btn btn-outline" type="button" onClick={onClose}>Cancelar</button>
+        <button className="btn btn-dark" disabled={salvando||!!erroFoto}>{salvando?'Salvando...':'Salvar veículo'}</button>
+      </div>
+    </form>
+  </Dialog>
+}
 function UserModal({data,perfil,onClose,onSave}){const [f,setF]=useState({nome:data?.nome||'',email:data?.email||'',senha:'',perfil:data?.perfil||'CLIENT'});const options=perfil==='ADMIN'?['CLIENT','VENDEDOR','GERENTE','ADMIN']:perfil==='GERENTE'?['CLIENT','VENDEDOR']:['CLIENT'];const submit=e=>{e.preventDefault();onSave(f)};return <Dialog title={data?'Editar usuário':'Novo usuário'} onClose={onClose}><form className="form" onSubmit={submit}><Field label="Nome"><Input required value={f.nome} onChange={v=>setF({...f,nome:v})}/></Field><Field label="E-mail"><Input required type="email" value={f.email} onChange={v=>setF({...f,email:v})}/></Field><Field label={data?'Nova senha (opcional)':'Senha'}><Input required={!data} minLength={8} type="password" value={f.senha} onChange={v=>setF({...f,senha:v})}/></Field><Field label="Perfil"><select disabled={!!data&&perfil!=='ADMIN'} value={f.perfil} onChange={e=>setF({...f,perfil:e.target.value})}>{(data&&!options.includes(data.perfil)?[data.perfil]:options).map(v=><option key={v} value={v}>{perfilNome[v]}</option>)}</select></Field><div className="form-actions"><button type="button" className="btn btn-outline" onClick={onClose}>Cancelar</button><button className="btn btn-dark">Salvar</button></div></form></Dialog>}
 function TestModal({cars,clients,user,car,onClose,onSave}){const [f,setF]=useState({carroId:car?.id||cars.find(c=>c.status==='DISPONIVEL')?.id||'',dataHora:'',clienteId:''});const isStaff=staff(user?.perfil);const submit=e=>{e.preventDefault();if(isStaff&&!f.clienteId)return;const d={carroId:Number(f.carroId),dataHora:f.dataHora+':00'};if(isStaff)d.clienteId=Number(f.clienteId);onSave(d)};return <Dialog title="Agendar test-drive" onClose={onClose}><p className="modal-intro">Escolha um veículo e um horário. Atendimento de segunda a sábado, das 9h às 18h.</p><form className="form" onSubmit={submit}><Field label="Veículo"><select required value={f.carroId} onChange={e=>setF({...f,carroId:e.target.value})}>{!f.carroId&&<option value="">Selecione</option>}{cars.filter(c=>c.status==='DISPONIVEL').map(c=><option key={c.id} value={c.id}>{c.marca} {c.modelo} · {c.anoModelo}</option>)}</select></Field>{isStaff&&<Field label="Cliente"><select required value={f.clienteId} onChange={e=>setF({...f,clienteId:e.target.value})}><option value="">Selecione o cliente</option>{clients.map(c=><option value={c.id} key={c.id}>{c.nome} ({c.email})</option>)}</select></Field>}<Field label="Data e horário"><Input required type="datetime-local" step="1800" value={f.dataHora} onChange={v=>setF({...f,dataHora:v})}/></Field><div className="info-box"><Clock3 size={18}/> Agendamentos duram 30 minutos, em horários cheios ou na meia hora.</div><div className="form-actions"><button type="button" className="btn btn-outline" onClick={onClose}>Cancelar</button><button className="btn btn-dark">Agendar</button></div></form></Dialog>}
 function SaleModal({cars,clients,data,onClose,onSave}){const [f,setF]=useState({carroId:data?.carroId||'',usuarioId:data?.usuarioId||'',valor:data?.valor||''});return <Dialog title={data?'Editar venda':'Registrar venda'} onClose={onClose}><form className="form" onSubmit={e=>{e.preventDefault();onSave({carroId:Number(f.carroId),usuarioId:Number(f.usuarioId),valor:Number(f.valor)})}}><Field label="Veículo"><select required value={f.carroId} onChange={e=>setF({...f,carroId:e.target.value})}><option value="">Selecione</option>{cars.map(c=><option value={c.id} key={c.id}>{c.marca} {c.modelo} — {money(c.preco)}</option>)}</select></Field><Field label="Cliente"><select required value={f.usuarioId} onChange={e=>setF({...f,usuarioId:e.target.value})}><option value="">Selecione</option>{clients.map(c=><option value={c.id} key={c.id}>{c.nome}</option>)}</select></Field><Field label="Valor (R$)"><Input required type="number" min=".01" step=".01" value={f.valor} onChange={v=>setF({...f,valor:v})}/></Field><div className="form-actions"><button className="btn btn-outline" type="button" onClick={onClose}>Cancelar</button><button className="btn btn-dark">Salvar venda</button></div></form></Dialog>}
