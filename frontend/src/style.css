@@ -3,20 +3,27 @@
 .photo-note{font-size:11px;color:#61758b;margin:-8px 0 0}.field input[type=file]{padding:10px;background:#f8fafc}
 
 
-/* Mostra a foto inteira, sem cortar ou distorcer. */
-.car-card .car-image:has(img),
+/* Fotos padronizadas no catalogo, sem esticar ou cortar o carro. */
+.car-card .car-image {
+  height: 240px;
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  background: #e9eef3;
+}
+.car-card .car-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+/* Nos detalhes a foto aparece inteira, com sua proporcao original. */
 .detail-car .car-image.large:has(img) {
   height: auto;
   min-height: 0;
   display: block;
   background: #eef2f6;
-}
-.car-card .car-image img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 360px;
-  object-fit: contain;
 }
 .detail-car .car-image.large img {
   display: block;
