@@ -1,19 +1,22 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+const api = process.env.API_URL || 'http://localhost:8080'
+const logs = process.env.LOGS_URL || 'http://localhost:8081'
+
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
     proxy: {
-      '/auth': 'http://localhost:8080',
-      '/carros': 'http://localhost:8080',
-      '/usuarios': 'http://localhost:8080',
-      '/test-drives': 'http://localhost:8080',
-      '/vendas': 'http://localhost:8080',
-      '/contabilidade': 'http://localhost:8080',
-      '/adm': 'http://localhost:8080',
-      '/logs': 'http://localhost:8081'
+      '/auth': api,
+      '/carros': api,
+      '/usuarios': api,
+      '/test-drives': api,
+      '/vendas': api,
+      '/contabilidade': api,
+      '/adm': api,
+      '/logs': logs
     }
   }
 })
