@@ -7,10 +7,16 @@ param(
     [string]$Pasta = 'D:\Simulacao-LojaCarro',
     [string]$Api = 'http://127.0.0.1:8080',
     [string]$Logs = 'http://127.0.0.1:8081',
-    [string]$Origem = 'http://127.0.0.1:5180'
+    [string]$Origem = 'http://127.0.0.1:5180',
+    [string]$ConfigEnv = ''   # configuracao.env do pacote Windows (le ADMIN_EMAIL/ADMIN_PASSWORD dela)
 )
 $ErrorActionPreference = 'Stop'
-. (Join-Path $Pasta 'ambiente.local.ps1')
+if ($ConfigEnv) {
+    foreach ($l in Get-Content $ConfigEnv -Encoding UTF8) {
+        $l = $l.Trim(); $i = $l.IndexOf('=')
+        if ($l -and -not $l.StartsWith('#') -and $i -gt 0) { Set-Item -Path ('Env:' + $l.Substring(0, $i).Trim()) -Value $l.Substring($i + 1).Trim() }
+    }
+} else { . (Join-Path $Pasta 'ambiente.local.ps1') }
 $falhas = 0
 function Resultado($nome, $ok, $detalhe = '') {
     if ($ok) { Write-Host ("OK     {0} {1}" -f $nome, $detalhe) -ForegroundColor Green }
