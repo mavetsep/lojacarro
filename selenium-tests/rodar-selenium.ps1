@@ -49,6 +49,7 @@ $env:ADMIN_EMAIL = $adminEmail
 $env:ADMIN_PASSWORD = $adminSenha
 $env:SPRING_RABBITMQ_LISTENER_SIMPLE_AUTO_STARTUP = "false"
 $env:SPRING_RABBITMQ_LISTENER_DIRECT_AUTO_STARTUP = "false"
+$env:CORS_ALLOWED_ORIGINS = "http://localhost:5174,http://127.0.0.1:5174"   # origem do frontend de teste (o navegador envia Origin nos POST)
 $env:API_URL = "http://localhost:$portaApi"
 
 $processos = @()

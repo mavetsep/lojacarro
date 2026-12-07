@@ -1,0 +1,2 @@
+deploy/linux/*.sh text eol=lf
+deploy/linux/*.env text eol=lf
