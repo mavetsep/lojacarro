@@ -1,5 +1,9 @@
 package br.org.edu.ifrn.logs.config;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.config.Customizer;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -25,6 +29,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+            .cors(Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
@@ -32,6 +37,20 @@ public class SecurityConfig {
                 .anyRequest().hasRole("ADMIN"))
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor())));
         return http.build();
+    }
+
+    /** CORS: o frontend consulta GET /logs direto; so as origens de CORS_ALLOWED_ORIGINS sao aceitas. */
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins}") List<String> origens) {
+        CorsConfiguration c = new CorsConfiguration();
+        c.setAllowedOrigins(origens.stream().map(String::trim).filter(o -> !o.isEmpty()).toList());
+        c.setAllowedMethods(List.of("GET", "OPTIONS"));
+        c.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        c.setMaxAge(Duration.ofHours(1));
+        UrlBasedCorsConfigurationSource fonte = new UrlBasedCorsConfigurationSource();
+        fonte.registerCorsConfiguration("/**", c);
+        return fonte;
     }
 
     private JwtAuthenticationConverter conversor() {

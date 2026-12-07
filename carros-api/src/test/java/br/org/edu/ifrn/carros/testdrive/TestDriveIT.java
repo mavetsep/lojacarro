@@ -382,7 +382,7 @@ class TestDriveIT extends BaseIntegrationTest {
     @DisplayName("agendar publica um evento de auditoria para o servico de logs")
     void publicaEvento() throws Exception {
         agendar(ana, pedido(carro.getId(), AMANHA_10H)).andExpect(status().isCreated());
-        verify(rabbit, atLeastOnce()).convertAndSend(eq(""), eq("paulo"), anyString(), any(MessagePostProcessor.class));
+        verify(rabbit, atLeastOnce()).convertAndSend(eq(""), eq("paulo.lojacarro.logs"), anyString(), any(MessagePostProcessor.class));
     }
 
     @Test

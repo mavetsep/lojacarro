@@ -5,6 +5,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -30,10 +34,14 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+            .cors(Customizer.withDefaults())          // usa o bean corsConfigurationSource (abaixo)
             .csrf(AbstractHttpConfigurer::disable)   // API stateless com Bearer token, sem cookies
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/error").permitAll()
+                // Documentacao da API (Swagger/OpenAPI): so descreve os endpoints, nao expoe dados.
+                .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/auth/me").authenticated()
                 // Visitantes podem consultar carros. Funcionarios podem gerenciar.
@@ -52,6 +60,23 @@ public class SecurityConfig {
                 .anyRequest().hasRole("ADMIN"))
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor())));
         return http.build();
+    }
+
+    /**
+     * CORS: so as origens listadas em CORS_ALLOWED_ORIGINS (separadas por virgula) podem chamar a API
+     * a partir de um navegador. Nao e autenticacao: o JWT continua sendo exigido nas rotas protegidas.
+     */
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins}") List<String> origens) {
+        CorsConfiguration c = new CorsConfiguration();
+        c.setAllowedOrigins(origens.stream().map(String::trim).filter(o -> !o.isEmpty()).toList());
+        c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        c.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        c.setMaxAge(Duration.ofHours(1));
+        UrlBasedCorsConfigurationSource fonte = new UrlBasedCorsConfigurationSource();
+        fonte.registerCorsConfiguration("/**", c);
+        return fonte;
     }
 
     private JwtAuthenticationConverter conversor() {
