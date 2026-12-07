@@ -1,6 +1,7 @@
 package br.org.edu.ifrn.carros.services;
 import br.org.edu.ifrn.carros.dto.VendaRequest;
 import br.org.edu.ifrn.carros.events.ModuloEvento;
+import br.org.edu.ifrn.carros.model.StatusCarro;
 import br.org.edu.ifrn.carros.model.Venda;
 import br.org.edu.ifrn.carros.security.SecurityUtils;
 import br.org.edu.ifrn.carros.repository.VendaRepository;
@@ -21,7 +22,10 @@ public class VendaService {
     private final ApplicationEventPublisher publisher;
     private final CarroRepository carros;
     private final UsuarioRepository usuarios;
-    public VendaService(VendaRepository repository, ApplicationEventPublisher publisher, CarroRepository carros, UsuarioRepository usuarios) {
+    private final CarroService carroService;
+    public VendaService(VendaRepository repository, ApplicationEventPublisher publisher, CarroRepository carros,
+                        UsuarioRepository usuarios, CarroService carroService) {
+        this.carroService = carroService;
         this.repository = repository;
         this.publisher = publisher;
 
@@ -48,7 +52,13 @@ public class VendaService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Usuario nao encontrado.");
         }
 
+        // Carro vendido nao pode ser vendido de novo; ao vender, ele passa a VENDIDO
+        // e os test drives futuros dele sao cancelados (feito pelo CarroService).
+        if (carroService.buscarAtivo(request.carroId()).getStatus() == StatusCarro.VENDIDO) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Este carro ja foi vendido.");
+        }
         Venda entidade = repository.save(new Venda(request.carroId(), request.usuarioId(), request.valor()));
+        carroService.alterarStatus(request.carroId(), StatusCarro.VENDIDO);
         emitir("VENDA_CRIADA", entidade);
         return entidade;
     }
