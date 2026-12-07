@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1330" height="780" font-family="Segoe UI,Arial,sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40" y="24" font-size="16" font-weight="bold" fill="#1f2937">LojaCarro - Diagrama entidade-relacionamento (banco real "paulo", MySQL)</text>
+<rect x="40" y="40" width="300" height="140" fill="#f8fafc" stroke="#334155" rx="6"/>
+<rect x="40" y="40" width="300" height="30" fill="#1e3a8a" rx="6"/><text x="50" y="60" fill="#fff" font-weight="bold">usuario</text>
+<text x="50" y="86" fill="#b45309" font-weight="bold">PK</text><text x="88" y="86" fill="#111827">id</text><text x="205" y="86" fill="#6b7280">bigint</text>
+<text x="50" y="108" fill="#6d28d9" font-weight="bold">UK</text><text x="88" y="108" fill="#111827">email</text><text x="205" y="108" fill="#6b7280">varchar(180)</text>
+<text x="50" y="130" fill="#475569" font-weight="bold"></text><text x="88" y="130" fill="#111827">nome</text><text x="205" y="130" fill="#6b7280">varchar(120)</text>
+<text x="50" y="152" fill="#475569" font-weight="bold"></text><text x="88" y="152" fill="#111827">perfil</text><text x="205" y="152" fill="#6b7280">varchar(20)</text>
+<text x="50" y="174" fill="#475569" font-weight="bold"></text><text x="88" y="174" fill="#111827">senha</text><text x="205" y="174" fill="#6b7280">varchar(100)  (BCrypt)</text>
+<rect x="40" y="300" width="300" height="338" fill="#f8fafc" stroke="#334155" rx="6"/>
+<rect x="40" y="300" width="300" height="30" fill="#1e3a8a" rx="6"/><text x="50" y="320" fill="#fff" font-weight="bold">carro</text>
+<text x="50" y="346" fill="#b45309" font-weight="bold">PK</text><text x="88" y="346" fill="#111827">id</text><text x="205" y="346" fill="#6b7280">bigint</text>
+<text x="50" y="368" fill="#475569" font-weight="bold"></text><text x="88" y="368" fill="#111827">marca</text><text x="205" y="368" fill="#6b7280">varchar(80)</text>
+<text x="50" y="390" fill="#475569" font-weight="bold"></text><text x="88" y="390" fill="#111827">modelo</text><text x="205" y="390" fill="#6b7280">varchar(120)</text>
+<text x="50" y="412" fill="#475569" font-weight="bold"></text><text x="88" y="412" fill="#111827">ano</text><text x="205" y="412" fill="#6b7280">int</text>
+<text x="50" y="434" fill="#475569" font-weight="bold"></text><text x="88" y="434" fill="#111827">ano_modelo</text><text x="205" y="434" fill="#6b7280">int</text>
+<text x="50" y="456" fill="#475569" font-weight="bold"></text><text x="88" y="456" fill="#111827">cor</text><text x="205" y="456" fill="#6b7280">varchar(40)</text>
+<text x="50" y="478" fill="#475569" font-weight="bold"></text><text x="88" y="478" fill="#111827">quilometragem</text><text x="205" y="478" fill="#6b7280">int</text>
+<text x="50" y="500" fill="#475569" font-weight="bold"></text><text x="88" y="500" fill="#111827">combustivel</text><text x="205" y="500" fill="#6b7280">enum</text>
+<text x="50" y="522" fill="#475569" font-weight="bold"></text><text x="88" y="522" fill="#111827">cambio</text><text x="205" y="522" fill="#6b7280">enum</text>
+<text x="50" y="544" fill="#475569" font-weight="bold"></text><text x="88" y="544" fill="#111827">preco</text><text x="205" y="544" fill="#6b7280">decimal(12,2)</text>
+<text x="50" y="566" fill="#475569" font-weight="bold"></text><text x="88" y="566" fill="#111827">status</text><text x="205" y="566" fill="#6b7280">varchar(20)</text>
+<text x="50" y="588" fill="#475569" font-weight="bold"></text><text x="88" y="588" fill="#111827">foto_principal</text><text x="205" y="588" fill="#6b7280">varchar(100)</text>
+<text x="50" y="610" fill="#475569" font-weight="bold"></text><text x="88" y="610" fill="#111827">excluido</text><text x="205" y="610" fill="#6b7280">tinyint(1)</text>
+<text x="50" y="632" fill="#475569" font-weight="bold"></text><text x="88" y="632" fill="#111827">descricao</text><text x="205" y="632" fill="#6b7280">varchar(1000)</text>
+<rect x="470" y="170" width="300" height="184" fill="#f8fafc" stroke="#334155" rx="6"/>
+<rect x="470" y="170" width="300" height="30" fill="#1e3a8a" rx="6"/><text x="480" y="190" fill="#fff" font-weight="bold">test_drive</text>
+<text x="480" y="216" fill="#b45309" font-weight="bold">PK</text><text x="518" y="216" fill="#111827">id</text><text x="635" y="216" fill="#6b7280">bigint</text>
+<text x="480" y="238" fill="#047857" font-weight="bold">FK*</text><text x="518" y="238" fill="#111827">carro_id</text><text x="635" y="238" fill="#6b7280">bigint</text>
+<text x="480" y="260" fill="#047857" font-weight="bold">FK*</text><text x="518" y="260" fill="#111827">usuario_id</text><text x="635" y="260" fill="#6b7280">bigint</text>
+<text x="480" y="282" fill="#475569" font-weight="bold"></text><text x="518" y="282" fill="#111827">data_hora</text><text x="635" y="282" fill="#6b7280">datetime</text>
+<text x="480" y="304" fill="#475569" font-weight="bold"></text><text x="518" y="304" fill="#111827">status</text><text x="635" y="304" fill="#6b7280">varchar(20)</text>
+<text x="480" y="326" fill="#6d28d9" font-weight="bold">UK</text><text x="518" y="326" fill="#111827">slot_ativo</text><text x="635" y="326" fill="#6b7280">datetime</text>
+<text x="480" y="348" fill="#475569" font-weight="bold"></text><text x="518" y="348" fill="#111827">criado_em</text><text x="635" y="348" fill="#6b7280">datetime</text>
+<rect x="470" y="420" width="300" height="118" fill="#f8fafc" stroke="#334155" rx="6"/>
+<rect x="470" y="420" width="300" height="30" fill="#1e3a8a" rx="6"/><text x="480" y="440" fill="#fff" font-weight="bold">venda</text>
+<text x="480" y="466" fill="#b45309" font-weight="bold">PK</text><text x="518" y="466" fill="#111827">id</text><text x="635" y="466" fill="#6b7280">bigint</text>
+<text x="480" y="488" fill="#047857" font-weight="bold">FK*</text><text x="518" y="488" fill="#111827">carro_id</text><text x="635" y="488" fill="#6b7280">bigint</text>
+<text x="480" y="510" fill="#047857" font-weight="bold">FK*</text><text x="518" y="510" fill="#111827">usuario_id</text><text x="635" y="510" fill="#6b7280">bigint</text>
+<text x="480" y="532" fill="#475569" font-weight="bold"></text><text x="518" y="532" fill="#111827">valor</text><text x="635" y="532" fill="#6b7280">decimal(12,2)</text>
+<rect x="900" y="40" width="300" height="228" fill="#f8fafc" stroke="#334155" rx="6"/>
+<rect x="900" y="40" width="300" height="30" fill="#1e3a8a" rx="6"/><text x="910" y="60" fill="#fff" font-weight="bold">log_operacao</text>
+<text x="910" y="86" fill="#b45309" font-weight="bold">PK</text><text x="948" y="86" fill="#111827">evento_id</text><text x="1065" y="86" fill="#6b7280">varchar(36)</text>
+<text x="910" y="108" fill="#475569" font-weight="bold"></text><text x="948" y="108" fill="#111827">modulo</text><text x="1065" y="108" fill="#6b7280">varchar(50)</text>
+<text x="910" y="130" fill="#475569" font-weight="bold"></text><text x="948" y="130" fill="#111827">acao</text><text x="1065" y="130" fill="#6b7280">varchar(255)</text>
+<text x="910" y="152" fill="#475569" font-weight="bold"></text><text x="948" y="152" fill="#111827">usuario</text><text x="1065" y="152" fill="#6b7280">varchar(180)</text>
+<text x="910" y="174" fill="#475569" font-weight="bold"></text><text x="948" y="174" fill="#111827">descricao</text><text x="1065" y="174" fill="#6b7280">varchar(500)</text>
+<text x="910" y="196" fill="#475569" font-weight="bold"></text><text x="948" y="196" fill="#111827">entidade_id</text><text x="1065" y="196" fill="#6b7280">bigint</text>
+<text x="910" y="218" fill="#475569" font-weight="bold"></text><text x="948" y="218" fill="#111827">carro_id</text><text x="1065" y="218" fill="#6b7280">bigint (legado)</text>
+<text x="910" y="240" fill="#475569" font-weight="bold"></text><text x="948" y="240" fill="#111827">ocorrido_em</text><text x="1065" y="240" fill="#6b7280">datetime</text>
+<text x="910" y="262" fill="#475569" font-weight="bold"></text><text x="948" y="262" fill="#111827">recebido_em</text><text x="1065" y="262" fill="#6b7280">datetime</text>
+<rect x="900" y="420" width="300" height="118" fill="#f8fafc" stroke="#334155" rx="6"/>
+<rect x="900" y="420" width="300" height="30" fill="#1e3a8a" rx="6"/><text x="910" y="440" fill="#fff" font-weight="bold">movimentacao</text>
+<text x="910" y="466" fill="#b45309" font-weight="bold">PK</text><text x="948" y="466" fill="#111827">id</text><text x="1065" y="466" fill="#6b7280">bigint</text>
+<text x="910" y="488" fill="#475569" font-weight="bold"></text><text x="948" y="488" fill="#111827">descricao</text><text x="1065" y="488" fill="#6b7280">varchar(240)</text>
+<text x="910" y="510" fill="#475569" font-weight="bold"></text><text x="948" y="510" fill="#111827">tipo</text><text x="1065" y="510" fill="#6b7280">enum</text>
+<text x="910" y="532" fill="#475569" font-weight="bold"></text><text x="948" y="532" fill="#111827">valor</text><text x="1065" y="532" fill="#6b7280">decimal(12,2)</text>
+<rect x="900" y="560" width="300" height="118" fill="#f8fafc" stroke="#334155" rx="6"/>
+<rect x="900" y="560" width="300" height="30" fill="#1e3a8a" rx="6"/><text x="910" y="580" fill="#fff" font-weight="bold">operacao_adm</text>
+<text x="910" y="606" fill="#b45309" font-weight="bold">PK</text><text x="948" y="606" fill="#111827">id</text><text x="1065" y="606" fill="#6b7280">bigint</text>
+<text x="910" y="628" fill="#6d28d9" font-weight="bold">UK</text><text x="948" y="628" fill="#111827">evento_id</text><text x="1065" y="628" fill="#6b7280">varchar(36)</text>
+<text x="910" y="650" fill="#475569" font-weight="bold"></text><text x="948" y="650" fill="#111827">descricao</text><text x="1065" y="650" fill="#6b7280">varchar(240)</text>
+<text x="910" y="672" fill="#475569" font-weight="bold"></text><text x="948" y="672" fill="#111827">status</text><text x="1065" y="672" fill="#6b7280">varchar(30)</text>
+<path d="M340,100 L430,100 L430,200 L470,200" fill="none" stroke="#0f766e" stroke-width="1.8"/>
+<text x="348" y="94" fill="#0f766e" font-weight="bold">1</text>
+<text x="446" y="194" fill="#0f766e" font-weight="bold">N</text>
+<path d="M340,360 L410,360 L410,235 L470,235" fill="none" stroke="#0f766e" stroke-width="1.8"/>
+<text x="348" y="354" fill="#0f766e" font-weight="bold">1</text>
+<text x="446" y="229" fill="#0f766e" font-weight="bold">N</text>
+<path d="M340,400 L390,400 L390,455 L470,455" fill="none" stroke="#0f766e" stroke-width="1.8"/>
+<text x="348" y="394" fill="#0f766e" font-weight="bold">1</text>
+<text x="446" y="449" fill="#0f766e" font-weight="bold">N</text>
+<path d="M60,180 L60,300" stroke="none"/>
+<path d="M300,180 L300,285 L440,285 L440,500 L470,500" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="0"/>
+<text x="304" y="194" fill="#0f766e" font-weight="bold">1</text><text x="448" y="494" fill="#0f766e" font-weight="bold">N</text>
+<g font-size="12" fill="#374151"><text x="470" y="720">Legenda: PK chave primaria | UK chave unica | FK* relacionamento logico (coluna de ligacao SEM restricao FOREIGN KEY no MySQL)</text>
+<text x="470" y="738">test_drive: UNIQUE(carro_id, slot_ativo) impede 2 agendamentos ativos no mesmo horario.</text><text x="470" y="756" fill="#374151">log_operacao pertence ao logs-api; liga-se aos demais por entidade_id (sem FK).</text></g>
+</svg>

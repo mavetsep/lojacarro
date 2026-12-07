@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="660" font-family="Segoe UI,Arial,sans-serif" font-size="14">
+<defs><marker id="s" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="28" font-size="17" font-weight="bold" fill="#1f2937">LojaCarro - Arquitetura (servidor AWS EC2 do professor)</text>
+<rect x="240" y="48" width="980" height="520" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="6 4"/>
+<text x="255" y="70" fill="#475569" font-weight="bold">Servidor AWS EC2 (MySQL e RabbitMQ ja instalados, acessados por localhost)</text>
+<rect x="30" y="215" width="170" height="90" rx="8" fill="#e0f2fe" stroke="#0369a1"/><text x="115" y="250" text-anchor="middle" font-weight="bold">Navegador</text><text x="115" y="272" text-anchor="middle" font-size="12">usuario / professor</text>
+<rect x="290" y="90" width="240" height="90" rx="8" fill="#ede9fe" stroke="#6d28d9"/><text x="410" y="120" text-anchor="middle" font-weight="bold">Frontend React (frontend.zip)</text><text x="410" y="141" text-anchor="middle" font-size="12">arquivos estaticos (Vite)</text><text x="410" y="159" text-anchor="middle" font-size="12">config.js = endereco das APIs</text>
+<rect x="290" y="300" width="240" height="110" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="410" y="328" text-anchor="middle" font-weight="bold">carros-api.jar</text><text x="410" y="349" text-anchor="middle" font-size="12">Spring Boot - porta 8080</text><text x="410" y="367" text-anchor="middle" font-size="12">JWT, BCrypt, CORS, test drives</text><text x="410" y="385" text-anchor="middle" font-size="12">PRODUCER dos eventos de auditoria</text>
+<rect x="620" y="300" width="240" height="110" rx="8" fill="#ffedd5" stroke="#c2410c"/><text x="740" y="328" text-anchor="middle" font-weight="bold">RabbitMQ (localhost:5672)</text><text x="740" y="352" text-anchor="middle" font-size="12">fila paulo.lojacarro.logs</text><text x="740" y="370" text-anchor="middle" font-size="12">fila paulo.lojacarro.adm (retorno)</text>
+<rect x="950" y="300" width="240" height="110" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="1070" y="328" text-anchor="middle" font-weight="bold">logs-api.jar</text><text x="1070" y="349" text-anchor="middle" font-size="12">Spring Boot - porta 8081</text><text x="1070" y="367" text-anchor="middle" font-size="12">CONSUMER + GET /logs (so ADMIN)</text><text x="1070" y="385" text-anchor="middle" font-size="12">valida o mesmo JWT_SECRET</text>
+<rect x="290" y="470" width="240" height="75" rx="8" fill="#fae8ff" stroke="#a21caf"/><text x="410" y="500" text-anchor="middle" font-weight="bold">Fotografias</text><text x="410" y="521" text-anchor="middle" font-size="12">pasta UPLOADS_DIR (disco)</text>
+<rect x="620" y="470" width="240" height="75" rx="8" fill="#fef9c3" stroke="#a16207"/><text x="740" y="500" text-anchor="middle" font-weight="bold">MySQL (localhost:3306)</text><text x="740" y="521" text-anchor="middle" font-size="12">banco "paulo", usuario "aluno"</text>
+<g stroke="#334155" stroke-width="2" fill="none" marker-end="url(#s)">
+<path d="M200,235 L290,150"/>
+<path d="M200,270 L290,340"/>
+<path d="M530,355 L620,355"/>
+<path d="M950,355 L860,355"/>
+<path d="M410,410 L410,470"/>
+<path d="M500,410 L640,470"/>
+<path d="M1000,410 L840,470"/>
+</g>
+<path d="M115,305 L115,600 L1070,600 L1070,420" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#s)"/>
+<g font-size="12" fill="#334155">
+<text x="205" y="180">HTTP (carrega a pagina)</text>
+<text x="210" y="322">HTTP + JWT (REST)</text>
+<text x="535" y="347">publica (AMQP)</text>
+<text x="870" y="347">consome</text>
+<text x="415" y="445">grava/le fotos</text>
+<text x="500" y="445">JDBC</text><text x="940" y="445">JDBC</text>
+<text x="400" y="592">GET /logs (HTTP + JWT de ADMIN) - consulta direta ao logs-api</text>
+</g>
+<text x="30" y="632" font-size="12" fill="#475569">Auditoria assincrona: carros-api publica no RabbitMQ, logs-api consome e grava no MySQL. Na simulacao local o RabbitMQ roda em Docker; na AWS usa-se o do servidor.</text>
+</svg>
