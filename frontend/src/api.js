@@ -1,12 +1,21 @@
-const API = import.meta.env.VITE_API_URL || ''
+// Enderecos das APIs: vem do arquivo public/config.js (editavel no servidor, sem recompilar).
+const config = window.LOJACARRO_CONFIG || {}
+const semBarraFinal = valor => (valor || '').replace(/\/+$/, '')
+const API = semBarraFinal(config.API_URL ?? import.meta.env.VITE_API_URL)
+const LOGS = semBarraFinal(config.LOGS_URL ?? import.meta.env.VITE_LOGS_URL)
 
-export async function api(path, options = {}) {
+// A API devolve a foto como caminho relativo (/carros/1/foto); aqui ela ganha o endereco da API.
+export const urlFoto = caminho => (caminho && caminho.startsWith('/') ? API + caminho : caminho)
+
+export const apiLogs = (path, options = {}) => api(path, options, LOGS)
+
+export async function api(path, options = {}, base = API) {
   const token = sessionStorage.getItem('lojacarro_token')
   const headers = { ...(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}), ...options.headers }
   if (token) headers.Authorization = 'Bearer ' + token
   let response
   try {
-    response = await fetch(API + path, { ...options, headers })
+    response = await fetch(base + path, { ...options, headers })
   } catch {
     throw new Error('Não foi possível conectar à API. Confira se o backend está ligado.')
   }
