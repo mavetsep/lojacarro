@@ -62,6 +62,10 @@ public class AuthService {
         if (usuario == null || usuario.getSenha() == null || !ok) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciais invalidas.");
         }
+        // Auditoria do login (so e-mail e nome; nunca senha nem token).
+        publisher.publishEvent(new ModuloEvento(UUID.randomUUID().toString(), "USUARIOS",
+                "LOGIN", usuario.getId(), "Login de " + usuario.getNome(), Instant.now().toString(),
+                usuario.getEmail()));
         return jwt.gerar(usuario);
     }
 
