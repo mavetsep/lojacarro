@@ -10,7 +10,7 @@ que **não será alterada** por nós). Nada abaixo cria contêineres, instala o 
 | `carros-api.jar`, `logs-api.jar` | os dois microsserviços (Spring Boot executáveis; exigem **Java 17 ou superior**) |
 | `frontend.zip` | site React compilado |
 | `configuracao.env` | **todas** as configurações (editável, sem recompilar) |
-| `iniciar.ps1`, `parar.ps1`, `status.ps1` | scripts de execução |
+| `iniciar.ps1`, `parar.ps1`, `status.ps1` (e atalhos de dois cliques `iniciar.bat`, `parar.bat`, `status.bat`) | scripts de execução |
 | `comum.ps1`, `servidor-frontend.ps1` | apoio (servidor estático em PowerShell) |
 | `LEIA-ME.txt` | instruções curtas |
 
@@ -43,7 +43,7 @@ Não é preciso preencher: `JWT_SECRET` (vazio = o `iniciar.ps1` gera um na prim
 1. Copiar a pasta `windows` para o computador (por exemplo `C:\LojaCarro`) — pendrive, rede ou o meio que o professor indicar.
 2. Conferir: `java -version` (17 ou maior). Conferir se o MySQL e o RabbitMQ estão ligados.
 3. Editar `configuracao.env` conforme a tabela.
-4. No PowerShell, dentro da pasta: `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1`
+4. Dois cliques em `iniciar.bat` (ou, no PowerShell da pasta: `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1`).
 5. `powershell -ExecutionPolicy Bypass -File .\status.ps1` → tudo **OK**.
 6. Abrir `http://localhost:8090`, entrar como administrador e seguir o roteiro (cadastrar veículo → ver em **Logs de auditoria**).
 7. Ao terminar: `powershell -ExecutionPolicy Bypass -File .\parar.ps1` (encerra só os processos desta pasta).

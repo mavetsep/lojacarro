@@ -24,6 +24,10 @@ try {
     foreach ($p in $portaCarros, $portaLogs, $portaFront) {
         if (Porta-Ocupada $p) { Falhar "A porta $p ja esta em uso. Mude CARROS_PORT, LOGS_PORT ou FRONTEND_PORT em configuracao.env (e os enderecos FRONTEND_*_URL)." }
     }
+    if ((Obter $cfg 'FRONTEND_ESCUTA' 'local') -eq 'todos') {
+        $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+        if (-not $admin) { Falhar 'FRONTEND_ESCUTA=todos exige abrir o PowerShell como administrador (o Windows nao deixa um usuario comum abrir o site para a rede). Abra como administrador ou use FRONTEND_ESCUTA=local.' }
+    }
     if (Ler-Processos | Where-Object { Esta-Vivo $_.pid }) { Falhar 'O LojaCarro ja esta em execucao. Rode .\parar.ps1 antes.' }
 
     # Segredo do JWT: se estiver vazio, e gerado uma vez e gravado no arquivo de configuracao.

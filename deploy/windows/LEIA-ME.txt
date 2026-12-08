@@ -6,7 +6,8 @@ O QUE TEM NESTA PASTA
   logs-api.jar       servico de logs de auditoria (porta 8081)
   frontend.zip       site (React) ja compilado
   configuracao.env   TODAS as configuracoes (edite este arquivo)
-  iniciar.ps1  parar.ps1  status.ps1   scripts (use estes tres)
+  iniciar.bat  parar.bat  status.bat   atalhos: DOIS CLIQUES (chamam os scripts .ps1 abaixo)
+  iniciar.ps1  parar.ps1  status.ps1   scripts PowerShell
   comum.ps1  servidor-frontend.ps1     apoio (nao precisa abrir)
 
 O QUE PRECISA ESTAR PRONTO NA MAQUINA (o script NAO instala nem altera nada disso)
@@ -23,11 +24,11 @@ PASSO A PASSO
        ADMIN_PASSWORD   (senha do administrador: troque!)
      Se o MySQL ou o RabbitMQ estiverem em OUTRO computador, coloque o IP dele em DB_HOST / RABBITMQ_HOST.
      Deixe JWT_SECRET vazio: o iniciar.ps1 gera um na primeira vez.
-  3. Abra o PowerShell NESTA pasta (Shift + botao direito na pasta > "Abrir no Terminal") e rode:
-       powershell -ExecutionPolicy Bypass -File .\iniciar.ps1
+  3. Dois cliques em iniciar.bat  (ou, pelo PowerShell NESTA pasta (Shift + botao direito na pasta > "Abrir no Terminal") e rode:
+       powershell -ExecutionPolicy Bypass -File .\iniciar.ps1 )
   4. Abra o navegador em  http://localhost:8090   e entre com o administrador (ADMIN_EMAIL / ADMIN_PASSWORD).
-  5. Para ver se esta tudo certo:   powershell -ExecutionPolicy Bypass -File .\status.ps1
-  6. Para encerrar:                 powershell -ExecutionPolicy Bypass -File .\parar.ps1
+  5. Para ver se esta tudo certo:   status.bat   (ou .\status.ps1)
+  6. Para encerrar:                 parar.bat    (ou .\parar.ps1)
 
   Documentacao da API (Swagger): http://localhost:8080/swagger-ui/index.html
   Logs de auditoria: no site, menu "Logs de auditoria" (so administrador).
