@@ -9,7 +9,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('A', 'B')][string]$Fase,
     [string]$Api = 'http://localhost:8080',
     [string]$Logs = 'http://localhost:8081',
-    [string]$Senha = 'teste12345',
+    [Parameter(Mandatory)][string]$Senha,   # a senha de demonstracao (DEMO_USERS_PASSWORD do .env); nao fica no script
     [string]$Fotos = 'C:\Users\Usuario\Desktop\carros',
     [string]$Estado = (Join-Path $env:TEMP 'validar-demo-estado.json')
 )
