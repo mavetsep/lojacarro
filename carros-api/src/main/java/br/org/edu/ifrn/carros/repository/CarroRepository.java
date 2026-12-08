@@ -13,6 +13,8 @@ import java.util.Optional;
 public interface CarroRepository extends JpaRepository<Carro, Long>, JpaSpecificationExecutor<Carro> {
     boolean existsByIdAndExcluidoFalse(Long id);
 
+    boolean existsByCodigoDemo(String codigoDemo);
+
     // SELECT ... FOR UPDATE: serializa quem agenda e quem altera/exclui o mesmo carro.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Carro c where c.id = :id")

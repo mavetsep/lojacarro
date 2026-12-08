@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
  * Nunca altera um usuario ja existente (nao promove ninguem automaticamente).
  */
 @Component
+@Order(1)   // roda antes dos inicializadores de demonstracao (nenhum altera usuario ja existente)
 public class AdminInicializador implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(AdminInicializador.class);
     private final UsuarioRepository repository;

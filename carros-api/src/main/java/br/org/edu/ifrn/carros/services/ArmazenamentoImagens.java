@@ -52,11 +52,23 @@ public class ArmazenamentoImagens {
         if (arquivo.getSize() > TAMANHO_MAXIMO) {
             throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "A imagem deve ter no maximo 5 MB.");
         }
-        byte[] bytes;
         try {
-            bytes = arquivo.getBytes();
+            return salvar(arquivo.getBytes());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * Valida (tipo pelo conteudo, tamanho e dimensoes) e grava a imagem com nome gerado (UUID).
+     * Usado pelo upload e tambem pelo carregamento das fotos de demonstracao que acompanham o JAR.
+     */
+    public String salvar(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Envie um arquivo de imagem.");
+        }
+        if (bytes.length > TAMANHO_MAXIMO) {
+            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "A imagem deve ter no maximo 5 MB.");
         }
         String extensao = detectarExtensao(bytes);
         if (extensao == null || !conteudoValido(bytes, extensao)) {

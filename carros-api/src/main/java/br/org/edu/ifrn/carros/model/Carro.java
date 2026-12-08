@@ -57,6 +57,11 @@ public class Carro {
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean excluido = false;
 
+    // Identifica os veiculos de demonstracao (DEMO_CARS_ENABLED) para o inicializador nunca duplica-los,
+    // nem recria um veiculo excluido, nem altera um veiculo vendido ou editado. Nulo nos demais veiculos.
+    @Column(length = 40, unique = true)
+    private String codigoDemo;
+
     protected Carro() {
     }
 
@@ -87,6 +92,7 @@ public class Carro {
     public void alterarStatus(StatusCarro status) { this.status = status; }
     public void definirFoto(String fotoPrincipal) { this.fotoPrincipal = fotoPrincipal; }
     public void excluirLogicamente() { this.excluido = true; }
+    public void marcarComoDemo(String codigo) { this.codigoDemo = codigo; }
 
     public Long getId() { return id; }
     public String getMarca() { return marca; }
