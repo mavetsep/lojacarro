@@ -9,7 +9,8 @@ Nenhum script (.bat/.ps1/.sh) é necessário. Nada abaixo cria contêineres, ins
 carros-api.jar     microsserviço principal (porta 8080)
 logs-api.jar       microsserviço de logs de auditoria (porta 8081)
 frontend.zip       site React compilado
-.env               configuração (hosts, portas, senhas, filas, JWT, administrador, CORS)
+.env               configuração (hosts, portas, senhas, filas, JWT, demonstração, CORS)
+criar-banco.sql    cria o banco "paulo" (somente se ainda não existir)
 README.md          (depois da aprovação)
 ```
 
@@ -125,20 +126,35 @@ Se `UPLOADS_DIR` ainda não tiver o arquivo de um veículo existente (por exempl
 
 Com o RabbitMQ indisponível, as operações continuam (o dado é salvo), o erro aparece no terminal da carros-api e o log daquela operação é **perdido** (sem reenvio).
 
-## 7. Criar o banco `paulo` (se ainda não existir)
+## 7. Criar o banco `paulo` com `criar-banco.sql` (se ainda não existir)
 
-Com um usuário que possa criar bancos (ex.: `root` ou o administrador indicado pelo professor):
+O arquivo `criar-banco.sql` contém apenas:
 
-```
-mysql -h localhost -P 3306 -u root -p
-```
 ```sql
-CREATE DATABASE IF NOT EXISTS paulo CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
--- só se o aluno não existir / não tiver acesso:
-CREATE USER IF NOT EXISTS 'aluno'@'localhost' IDENTIFIED BY '12345';
-GRANT ALL PRIVILEGES ON paulo.* TO 'aluno'@'localhost'; FLUSH PRIVILEGES;
+CREATE DATABASE IF NOT EXISTS paulo
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
 ```
-Conferir: `mysql -h localhost -P 3306 -u aluno -p12345 -e "SHOW DATABASES; SHOW GRANTS FOR CURRENT_USER();"`. Detalhes em `documentacao/criar-banco.sql`.
+
+Não apaga nada, não altera usuários, senhas nem permissões e não tem dados de teste; pode ser executado mais de uma vez. As **tabelas** são criadas pelo Hibernate
+(`ddl-auto=update`) quando os JARs iniciam, e os **dados iniciais** pelos inicializadores Java do carros-api; não é preciso importar dump.
+
+**Pelo terminal do MySQL (Windows):**
+
+```
+mysql -h localhost -P 3306 -u aluno -p
+```
+Digite a senha informada pelo professor (`12345`) quando for pedida. Dentro do MySQL:
+```
+SOURCE D:/Entrega-Final-LojaCarro/criar-banco.sql;
+```
+**Adapte o caminho** para a pasta onde os arquivos estiverem no servidor (por exemplo `SOURCE C:/LojaCarro/criar-banco.sql;`), sempre com barras normais (`/`).
+Alternativa sem entrar no MySQL: `mysql -h localhost -P 3306 -u aluno -p < "C:\LojaCarro\criar-banco.sql"`. Conferir: `SHOW DATABASES;` deve listar `paulo`.
+
+**Pelo MySQL Workbench:** conectar com o usuário `aluno` (host `localhost`, porta 3306), abrir o arquivo (*File > Open SQL Script*) e executar (ícone de raio).
+
+**Sem permissão:** se o usuário `aluno` não tiver permissão para criar bancos (erro `Access denied` / `command denied`), **solicite ao professor** que disponibilize o banco `paulo`.
+Nós não criamos usuários, não damos permissões e não alteramos a infraestrutura do servidor.
 
 ## 8. Diagnóstico
 
