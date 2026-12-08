@@ -42,6 +42,8 @@ public class SecurityConfig {
                 // Documentacao da API (Swagger/OpenAPI): so descreve os endpoints, nao expoe dados.
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                // Arquivos do frontend compilado (pasta ./frontend, se existir): so leitura de arquivos estaticos.
+                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/config.js", "/assets/**", "/favicon.ico").permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/auth/me").authenticated()
                 // Visitantes podem consultar carros. Funcionarios podem gerenciar.
