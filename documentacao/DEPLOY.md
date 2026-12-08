@@ -1,152 +1,148 @@
-# Guia de publicação (Windows 11 em primeiro lugar; Linux como alternativa)
+﻿# Guia de execução e publicação (Windows 11; Linux funciona igual)
 
-A demonstração será feita em um computador **Windows 11** com MySQL e RabbitMQ já instalados (infraestrutura do professor,
-que **não será alterada** por nós). Nada abaixo cria contêineres, instala o RabbitMQ ou altera usuários do MySQL.
+Os dois microsserviços rodam direto pelo terminal, com `java -jar`, lendo um arquivo `.env` que fica na **pasta de execução**.
+Nenhum script (.bat/.ps1/.sh) é necessário. Nada abaixo cria contêineres, instala o RabbitMQ ou altera usuários do MySQL do professor.
 
-## 1. O que levar (pasta `D:\Entrega-Final-LojaCarro\windows`)
+## 1. Pasta de entrega
 
-| Arquivo | Função |
-|---|---|
-| `carros-api.jar`, `logs-api.jar` | os dois microsserviços (Spring Boot executáveis; exigem **Java 17 ou superior**) |
-| `frontend.zip` | site React compilado |
-| `configuracao.env` | **todas** as configurações (editável, sem recompilar) |
-| `iniciar.ps1`, `parar.ps1`, `status.ps1` (e atalhos de dois cliques `iniciar.bat`, `parar.bat`, `status.bat`) | scripts de execução |
-| `comum.ps1`, `servidor-frontend.ps1` | apoio (servidor estático em PowerShell) |
-| `LEIA-ME.txt` | instruções curtas |
+```
+carros-api.jar     microsserviço principal (porta 8080)
+logs-api.jar       microsserviço de logs de auditoria (porta 8081)
+frontend.zip       site React compilado
+.env               configuração (hosts, portas, senhas, filas, JWT, administrador, CORS)
+README.md          (depois da aprovação)
+```
 
-Requisitos no computador: **Java 17+** (`java -version`), MySQL e RabbitMQ ligados. **Não é necessário**: IntelliJ, Maven, código-fonte,
-Docker, Node.js, Python, Apache, Nginx, XAMPP ou Bash. O frontend é servido por um mini-servidor em PowerShell 5.1 (já vem no Windows 11).
+## 2. Pré-requisitos no computador
 
-Java mínimo: os JARs foram compilados para a classe versão 61 (**Java 17**). Foram testados somente com Java 21 (único instalado aqui).
+- **Java 17 ou superior** (`java -version`). Os JARs foram compilados para Java 17 e testados com Java 21.
+- **MySQL** ligado, com o banco `paulo` e o usuário `aluno` (ver seção 7 se o banco não existir).
+- **RabbitMQ** ligado, com o usuário `aluno`.
+- Portas **8080** e **8081** livres (ou outras, no `.env`).
 
-## 2. Passo a passo no dia da apresentação
+Não é necessário: IntelliJ, Maven, código-fonte, Docker, Node.js, Python, Apache, Nginx nem XAMPP.
 
-**Valores que precisamos preencher no `configuracao.env`:**
+## 3. Executar
 
-| Pergunta ao professor / ao computador | Variável | Valor padrão já preenchido |
-|---|---|---|
-| MySQL está nesta máquina? Se não, qual o IP? | `DB_HOST` | `localhost` |
-| Porta do MySQL | `DB_PORT` | `3306` |
-| Nome do banco | `DB_NAME` | `paulo` |
-| Usuário e senha do MySQL | `DB_USERNAME`, `DB_PASSWORD` | `aluno` / `12345` |
-| RabbitMQ está nesta máquina? Se não, qual o IP? | `RABBITMQ_HOST` | `localhost` |
-| Porta do RabbitMQ | `RABBITMQ_PORT` | `5672` |
-| Usuário e senha do RabbitMQ (e *virtual host*) | `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD`, `RABBITMQ_VHOST` | `aluno` / `12345` (alternativa: `admin` / `admin`), `/` |
-| Senha do administrador do sistema | `ADMIN_PASSWORD` | **trocar** |
-| Portas 8080, 8081 e 8090 estão livres? | `CARROS_PORT`, `LOGS_PORT`, `FRONTEND_PORT` | `8080`, `8081`, `8090` |
-| O navegador roda nesta máquina? Se não, IP desta máquina | `FRONTEND_API_URL`, `FRONTEND_LOGS_URL`, `CORS_ALLOWED_ORIGINS` | `localhost` |
+Copie a pasta para o computador (por exemplo `C:\LojaCarro`). Em **dois terminais** (PowerShell ou Prompt de Comando), **dentro dessa pasta**:
 
-Não é preciso preencher: `JWT_SECRET` (vazio = o `iniciar.ps1` gera um na primeira execução) e `UPLOADS_DIR` (padrão `dados\fotos`, relativo à pasta).
+```
+java -jar logs-api.jar
+```
+```
+java -jar carros-api.jar
+```
 
-**Sequência:**
+Para encerrar, `Ctrl+C` em cada terminal. Cada JAR usa a porta padrão (8081 e 8080) e lê o `.env` do diretório atual — por isso é preciso
+entrar na pasta antes (`cd C:\LojaCarro`). Se editar o `.env`, pare e inicie de novo; não é preciso recompilar nada.
 
-1. Copiar a pasta `windows` para o computador (por exemplo `C:\LojaCarro`) — pendrive, rede ou o meio que o professor indicar.
-2. Conferir: `java -version` (17 ou maior). Conferir se o MySQL e o RabbitMQ estão ligados.
-3. Editar `configuracao.env` conforme a tabela.
-4. Dois cliques em `iniciar.bat` (ou, no PowerShell da pasta: `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1`).
-5. `powershell -ExecutionPolicy Bypass -File .\status.ps1` → tudo **OK**.
-6. Abrir `http://localhost:8090`, entrar como administrador e seguir o roteiro (cadastrar veículo → ver em **Logs de auditoria**).
-7. Ao terminar: `powershell -ExecutionPolicy Bypass -File .\parar.ps1` (encerra só os processos desta pasta).
+## 4. O arquivo `.env`
 
-## 3. IP do RabbitMQ/MySQL × IP das APIs (não confundir)
+Formato `CHAVE=VALOR`, sem aspas e sem espaços nas pontas; `#` inicia comentário. **Não deixe chave com valor vazio** (comente a linha).
+Variáveis de ambiente do Windows com o mesmo nome têm prioridade sobre o `.env`. Valores prontos (professor): banco `paulo`, MySQL `aluno`/`12345`,
+RabbitMQ `aluno`/`12345`, hosts `localhost`, portas 3306 e 5672, vhost `/`.
 
-- `DB_HOST` e `RABBITMQ_HOST` são vistos **pelos JARs**. Mesma máquina → `localhost`; outra máquina → o IP dela.
-- `FRONTEND_API_URL` e `FRONTEND_LOGS_URL` são vistos **pelo navegador** (vão para o `config.js`). Mesma máquina → `localhost`;
-  navegador em outro computador → IP **desta** máquina.
-- O navegador nunca fala com o MySQL nem com o RabbitMQ.
-- `CORS_ALLOWED_ORIGINS` = endereço do **site** como aparece na barra do navegador (`http://localhost:8090`). Mesmo com proxy reverso
-  (mesma origem) o navegador envia `Origin` nos POST/PUT/PATCH, então a origem precisa estar na lista.
-- Se mudar uma porta, ajuste também `FRONTEND_*_URL` e `CORS_ALLOWED_ORIGINS`.
-- Acesso de outro computador: `FRONTEND_ESCUTA=todos` (PowerShell como administrador) e liberar as portas no firewall do Windows.
-
-## 4. Variáveis de ambiente dos JARs (nomes exatos)
-
-Ambos os JARs leem as mesmas variáveis (o `iniciar.ps1` as define só para os processos filhos; nada global é alterado).
-Também funcionam como variáveis do Windows (`$env:NOME`) ou argumentos `--propriedade` se rodar `java -jar` manualmente.
-
-| Variável | carros-api | logs-api | Padrão interno |
+| Variável | carros-api | logs-api | Exemplo / padrão |
 |---|:-:|:-:|---|
-| `DB_HOST`, `DB_PORT`, `DB_NAME` | sim | sim | `localhost`, `3306`, `loja_carros` / `loja_logs` |
-| `DB_URL` (URL JDBC completa; substitui as três) e `DB_PARAMS` (ex.: `?useSSL=false`) | sim | sim | vazio |
-| `DB_USERNAME`, `DB_PASSWORD` | sim | sim | `root`, vazio |
+| `DB_HOST`, `DB_PORT`, `DB_NAME` | sim | sim | `localhost`, `3306`, `paulo` |
+| `DB_USERNAME`, `DB_PASSWORD` | sim | sim | `aluno`, `12345` |
+| `DB_URL` (URL JDBC completa; substitui as três primeiras), `DB_PARAMS` | sim | sim | opcionais |
 | `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_VHOST` | sim | sim | `localhost`, `5672`, `/` |
-| `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD` | sim | sim | usuário de desenvolvimento |
+| `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD` | sim | sim | `aluno`, `12345` (padrão interno: `guest`/`guest`) |
 | `RABBITMQ_FILA_LOGS` | sim | sim | `paulo.lojacarro.logs` |
 | `RABBITMQ_FILA_ADM` | sim | — | `paulo.lojacarro.adm` |
-| `SERVER_PORT` | sim | sim | `8080` / `8081` |
-| `JWT_SECRET` (mín. 32 caracteres, **igual** nos dois) | sim | sim | obrigatório |
+| `JWT_SECRET` (mín. 32 caracteres) | sim | sim | **obrigatório; o mesmo arquivo = o mesmo segredo nos dois** |
 | `JWT_EXPIRATION_MINUTES` | sim | — | `60` |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | sim | — | vazio (não cria administrador) |
-| `UPLOADS_DIR` | sim | — | `./uploads` |
-| `CORS_ALLOWED_ORIGINS` | sim | sim | `http://localhost:5173,http://127.0.0.1:5173` |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | sim | — | administrador inicial (criado só se e-mail e senha existirem) |
+| `CARROS_PORT` / `LOGS_PORT` | sim / — | — / sim | `8080` / `8081` (`SERVER_PORT` também funciona, mas não use no `.env` compartilhado) |
+| `UPLOADS_DIR` | sim | — | `./uploads` (use `/` mesmo no Windows) |
+| `FRONTEND_DIR` | sim | — | `./frontend` (pasta do site) |
+| `CORS_ALLOWED_ORIGINS` | sim | sim | `http://localhost:8080,http://127.0.0.1:8080` |
 
-Nenhum endereço está fixo no código. As tabelas são criadas pelo Hibernate (`ddl-auto=update`) no banco informado; o banco **precisa existir**
-(as APIs não o criam) e o usuário precisa poder criar tabelas e índices nele.
+Mudar o IP do MySQL ou do RabbitMQ = editar `DB_HOST` / `RABBITMQ_HOST` e reiniciar os JARs.
+Não há senha privada no código: sem `JWT_SECRET` os JARs não iniciam, e sem `ADMIN_EMAIL`/`ADMIN_PASSWORD` nenhum administrador é criado.
+O banco **precisa existir**; as tabelas são criadas pelos JARs (o usuário precisa poder criar tabelas e índices nele).
 
-## 5. Se algo falhar
+## 5. Frontend compilado no Windows 11 (sem servidor de desenvolvimento)
+
+O `frontend.zip` contém `index.html`, `config.js` e `assets/` (rotas com `#`, caminhos relativos: funciona na raiz ou em subpasta, sem regras de reescrita).
+
+**Opção A (recomendada, não instala nada): a própria carros-api entrega o site.**
+
+1. Extraia o `frontend.zip` para uma pasta chamada `frontend` ao lado dos JARs (botão direito > *Extrair tudo...*, ou
+   `Expand-Archive frontend.zip -DestinationPath frontend`). Resultado: `C:\LojaCarro\frontend\index.html`.
+2. Inicie os JARs como na seção 3 e abra **http://localhost:8080** no navegador.
+3. O `frontend\config.js` já vem com `API_URL: ""` (mesmo endereço do site) e `LOGS_URL: "http://localhost:8081"`.
+
+**Outro computador acessando o site:** abra `http://IP-DO-COMPUTADOR:8080`, edite `frontend\config.js` com
+`LOGS_URL: "http://IP-DO-COMPUTADOR:8081"`, ponha `CORS_ALLOWED_ORIGINS=http://IP-DO-COMPUTADOR:8080` no `.env` e reinicie.
+As portas 8080 e 8081 precisam estar liberadas no firewall do Windows (não alteramos o firewall nem a infraestrutura do professor).
+O navegador fala só com as duas APIs, nunca com o MySQL nem com o RabbitMQ (`DB_HOST`/`RABBITMQ_HOST` são vistos pelos JARs, não pelo navegador).
+
+**Opção B: outro servidor web que já exista no computador.** Aponte-o para a pasta extraída (IIS: novo site com a pasta; Nginx/Apache: `root`;
+Python: `python -m http.server 8090 --directory frontend`; Node: `npx serve frontend -l 8090`). Nesse caso edite `frontend\config.js` com
+`API_URL: "http://localhost:8080"` e `LOGS_URL: "http://localhost:8081"` e ponha a origem do site (`http://localhost:8090`) em `CORS_ALLOWED_ORIGINS`.
+
+## 6. Validar a auditoria (RabbitMQ → logs-api → MySQL)
+
+1. Abra `http://localhost:8080`, entre como administrador e cadastre um veículo.
+2. Menu **Logs de auditoria** → **Atualizar**: aparece `CARRO_CRIADO` com horário, usuário, ação e detalhes.
+3. No terminal da carros-api: `Evento enviado: ...`; no da logs-api: `Log salvo: ...`.
+4. No MySQL: `SELECT acao, usuario, ocorrido_em FROM log_operacao ORDER BY recebido_em DESC LIMIT 5;`
+
+Com o RabbitMQ indisponível, as operações continuam (o dado é salvo), o erro aparece no terminal da carros-api e o log daquela operação é **perdido** (sem reenvio).
+
+## 7. Criar o banco `paulo` (se ainda não existir)
+
+Com um usuário que possa criar bancos (ex.: `root` ou o administrador indicado pelo professor):
+
+```
+mysql -h localhost -P 3306 -u root -p
+```
+```sql
+CREATE DATABASE IF NOT EXISTS paulo CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- só se o aluno não existir / não tiver acesso:
+CREATE USER IF NOT EXISTS 'aluno'@'localhost' IDENTIFIED BY '12345';
+GRANT ALL PRIVILEGES ON paulo.* TO 'aluno'@'localhost'; FLUSH PRIVILEGES;
+```
+Conferir: `mysql -h localhost -P 3306 -u aluno -p12345 -e "SHOW DATABASES; SHOW GRANTS FOR CURRENT_USER();"`. Detalhes em `documentacao/criar-banco.sql`.
+
+## 8. Diagnóstico
 
 | Sintoma | Causa provável | O que fazer |
 |---|---|---|
-| `O MySQL nao responde em ...` | host/porta errados ou MySQL desligado | corrigir `DB_HOST`/`DB_PORT` |
-| `Access denied for user` | usuário/senha errados | corrigir `DB_USERNAME`/`DB_PASSWORD` |
-| `Unknown database` | banco inexistente | corrigir `DB_NAME` (o script não cria bancos) |
-| `CREATE/ALTER command denied` | usuário sem permissão de criar tabelas | pedir permissão no banco |
-| `O RabbitMQ nao responde em ...` | host/porta errados | corrigir `RABBITMQ_HOST`/`RABBITMQ_PORT` |
-| `ACCESS_REFUSED - Login was refused` | usuário/senha do RabbitMQ | tentar `admin`/`admin` (autorizado pelo professor) |
-| `ACCESS_REFUSED ... access to queue` / `NOT_ALLOWED` | sem permissão de *configure* no vhost | usar `admin` ou pedir a criação das filas `paulo.lojacarro.logs` e `paulo.lojacarro.adm` (duráveis) |
-| `A porta ... ja esta em uso` | outro programa usa a porta | mudar a porta e os `FRONTEND_*_URL`/CORS |
-| `Java N encontrado ... exigem Java 17` | Java antigo | instalar Java 17+ ou apontar `JAVA_EXE` |
-| `JWT_SECRET ... pelo menos 32 caracteres` | segredo curto | deixar vazio para gerar |
-| Erro de CORS (F12 no navegador) | origem do site ≠ `CORS_ALLOWED_ORIGINS` | igualar e reiniciar |
-| Site abre sem veículos/fotos | `FRONTEND_API_URL` errado | corrigir, reiniciar e Ctrl+F5 |
-| 401 / 403 / 404 / 500 | token expirado (60 min) / perfil sem permissão / dado de outro cliente / erro interno | novo login / entrar como ADMIN / — / ler `logs\carros-api.log` |
-| Logs de auditoria vazios | logs-api parada, filas diferentes ou `JWT_SECRET` diferente | `status.ps1`; ver `logs\logs-api.log` |
+| `JWT_SECRET nao definido` / `pelo menos 32 caracteres` | `.env` não encontrado (pasta errada) ou sem `JWT_SECRET` | `cd` para a pasta do `.env`; preencher `JWT_SECRET` |
+| `Access denied for user` | usuário/senha do MySQL | corrigir `DB_USERNAME`/`DB_PASSWORD` |
+| `Unknown database` | banco inexistente | criar (seção 7) ou corrigir `DB_NAME` |
+| `Communications link failure` / `Connection refused` (MySQL) | host/porta errados ou MySQL desligado | `DB_HOST`/`DB_PORT` |
+| `CREATE/ALTER command denied` | usuário sem permissão de criar tabelas | `GRANT` no banco |
+| `Connection refused` ou `ACCESS_REFUSED` (RabbitMQ) | host/porta ou usuário/senha | `RABBITMQ_*` (alternativa autorizada: `admin`/`admin`) |
+| `ACCESS_REFUSED ... access to queue` | sem permissão de *configure* | usar `admin` ou pedir a criação das filas `paulo.lojacarro.logs` e `.adm` (duráveis) |
+| `Port 8080 was already in use` | porta ocupada | mudar `CARROS_PORT`/`LOGS_PORT` (e `LOGS_URL` no `config.js`) |
+| `UnsupportedClassVersionError` | Java anterior ao 17 | instalar Java 17+ |
+| Mudei o `.env` e nada mudou | JAR não reiniciado ou iniciado em outra pasta | `Ctrl+C`, `cd` para a pasta e iniciar de novo |
+| Valor com `\` no `.env` virou texto estranho | no formato `.env` a barra invertida é caractere de escape | usar `/` (ex.: `C:/LojaCarro/fotos`) |
+| Erro de CORS (F12) | origem do site fora de `CORS_ALLOWED_ORIGINS` | igualar exatamente ao endereço da barra do navegador |
+| Site abre sem veículos/fotos | `API_URL` do `config.js` errado | corrigir e Ctrl+F5 |
+| Menu *Logs de auditoria* vazio/erro | logs-api parada ou `LOGS_URL` errado | iniciar a logs-api; corrigir `config.js` |
+| 401 / 403 / 404 | token expirado (60 min) / perfil sem permissão / dado de outro cliente | novo login / entrar como ADMIN / — |
 
-Com o RabbitMQ indisponível, as operações continuam (o dado é salvo no MySQL), o erro de publicação aparece no `logs\carros-api.log` e o
-registro de auditoria daquela operação é **perdido** (não há reenvio).
+## 9. Linux
 
-## 6. Simulação local × servidor do professor
+Os mesmos arquivos e comandos: `java -jar logs-api.jar` e `java -jar carros-api.jar` na pasta do `.env`; caminhos com `/` (`UPLOADS_DIR=/home/usuario/fotos`).
+`deploy/linux` traz scripts opcionais (`iniciar.sh`/`parar.sh`) e um exemplo de variáveis — não são necessários.
 
-| Item | Simulação (meu PC) | Servidor do professor |
-|---|---|---|
-| MySQL | XAMPP (MariaDB 10.4), banco `paulo`, usuário `aluno` criado por mim | o do professor, banco e usuário já existentes |
-| RabbitMQ | contêiner Docker `lojacarro-rabbit` (3.13), portas só em 127.0.0.1, dados em volume | o do professor (sem Docker, não alteramos nada) |
-| Execução | `deploy\simulacao-local.ps1` e `deploy\windows\*` | `iniciar.ps1` da pasta `windows` |
-| Frontend | mini-servidor PowerShell ou `python http.server` | mini-servidor PowerShell do pacote (ou o que o professor indicar) |
+## 10. Alternativa de desenvolvimento: simulação local
 
-Os **mesmos JARs** rodam nos dois: mudam só o `configuracao.env`. Nenhum microsserviço depende de Docker.
-Versão do MySQL/RabbitMQ do professor: **desconhecida** (campo a preencher).
+`deploy\simulacao-local.ps1` (Windows) sobe os mesmos JARs com MariaDB local e RabbitMQ em Docker, e `deploy\validar-simulacao.ps1 -ConfigEnv .env`
+executa 28 verificações pela API. São **opcionais** e usados só neste computador de desenvolvimento.
 
-## 7. Alternativas para servir o frontend (se o PowerShell estiver restrito)
-
-1. **Mini-servidor do pacote** (padrão, só PowerShell 5.1).
-2. **IIS** (recurso do Windows, se já habilitado): criar um site apontando para a pasta `frontend` e ajustar `FRONTEND_API_URL`/CORS.
-3. **Nginx/Apache/Node/Python**, se já existirem no computador: servir a pasta `frontend` (o site usa rotas com `#` e caminhos relativos,
-   sem regras de reescrita). Ex.: `python -m http.server 8090 --directory frontend`.
-
-Para ajustar o endereço das APIs manualmente, edite `frontend\config.js` (o `iniciar.ps1` o regrava a cada execução com os valores do `configuracao.env`).
-
-## 8. Validar a auditoria (RabbitMQ → logs-api → MySQL)
-
-1. Entrar como administrador e cadastrar um veículo.
-2. Menu **Logs de auditoria** → **Atualizar**: aparece `CARRO_CRIADO` com horário, usuário e detalhes.
-3. `logs\carros-api.log` ("Evento enviado") e `logs\logs-api.log` ("Log salvo").
-4. No MySQL: `SELECT acao, usuario, ocorrido_em FROM log_operacao ORDER BY recebido_em DESC LIMIT 5;`
-
-## 9. Alternativa Linux
-
-Arquivos em `deploy/linux`: `ambiente.exemplo.env`, `iniciar.sh`, `parar.sh` (mesmas variáveis, `CARROS_PORT`/`LOGS_PORT` no lugar de `SERVER_PORT`).
-Passos: copiar os JARs e o `frontend.zip`; `cp ambiente.exemplo.env ambiente.env` e editar; `./iniciar.sh`; `unzip frontend.zip -d frontend`,
-editar `frontend/config.js` e servir a pasta com o servidor web disponível (ou `python3 -m http.server 8090`); `./parar.sh` para encerrar.
-Mesmo diagnóstico da seção 5. Não validado neste projeto em Linux (apenas os JARs em Windows).
-
-## 10. Dados que ainda não conhecemos (não inventados)
+## 11. Valores a preencher no dia (não inventados)
 
 | Dado | Valor |
 |---|---|
-| Computador do professor: Windows 11 (confirmado) — como receberemos os arquivos | `________` |
 | Versão do Java instalada | `________` |
-| MySQL: versão, IP/porta e se o banco `paulo` já existe | `________` |
-| RabbitMQ: versão, IP/porta, usuário/senha e permissões | `________` |
-| Portas 8080/8081/8090 livres? | `________` |
-| Navegador na mesma máquina? | `________` |
+| MySQL: versão, IP/porta, banco `paulo` já existe? | `________` |
+| RabbitMQ: versão, IP/porta, usuário/senha, permissões | `________` |
+| Portas 8080 e 8081 livres? | `________` |
+| Site aberto neste computador ou em outro (IP)? | `________` |
