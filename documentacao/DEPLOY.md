@@ -53,7 +53,9 @@ RabbitMQ `aluno`/`12345`, hosts `localhost`, portas 3306 e 5672, vhost `/`.
 | `RABBITMQ_FILA_ADM` | sim | — | `paulo.lojacarro.adm` |
 | `JWT_SECRET` (mín. 32 caracteres) | sim | sim | **obrigatório; o mesmo arquivo = o mesmo segredo nos dois** |
 | `JWT_EXPIRATION_MINUTES` | sim | — | `60` |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | sim | — | administrador inicial (criado só se e-mail e senha existirem) |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | sim | — | administrador inicial (opcional; criado só se e-mail e senha existirem e o e-mail ainda não estiver cadastrado) |
+| `DEMO_USERS_ENABLED`, `DEMO_USERS_PASSWORD` | sim | — | `true` / senha de demonstração: cria Paulo, Lucas, Brunno e Emanuel (padrão: desligado) |
+| `DEMO_CARS_ENABLED` | sim | — | `true`: cria os 5 veículos de demonstração com fotos do JAR (padrão: desligado) |
 | `CARROS_PORT` / `LOGS_PORT` | sim / — | — / sim | `8080` / `8081` (`SERVER_PORT` também funciona, mas não use no `.env` compartilhado) |
 | `UPLOADS_DIR` | sim | — | `./uploads` (use `/` mesmo no Windows) |
 | `FRONTEND_DIR` | sim | — | `./frontend` (pasta do site) |
@@ -83,9 +85,40 @@ O navegador fala só com as duas APIs, nunca com o MySQL nem com o RabbitMQ (`DB
 Python: `python -m http.server 8090 --directory frontend`; Node: `npx serve frontend -l 8090`). Nesse caso edite `frontend\config.js` com
 `API_URL: "http://localhost:8080"` e `LOGS_URL: "http://localhost:8081"` e ponha a origem do site (`http://localhost:8090`) em `CORS_ALLOWED_ORIGINS`.
 
+## Dados de demonstração (usuários e veículos iniciais)
+
+Só para a apresentação acadêmica, habilitados explicitamente no `.env` (`DEMO_USERS_ENABLED=true`, `DEMO_USERS_PASSWORD=...`, `DEMO_CARS_ENABLED=true`).
+São criados **automaticamente quando o `carros-api.jar` inicia**, sem cadastro manual, e **uma única vez**: o que já existe nunca é alterado, as senhas não são
+redefinidas a cada reinício, veículo excluído não volta, veículo vendido não volta a DISPONIVEL e a foto trocada não é sobrescrita.
+
+| Usuário | E-mail | Perfil |
+|---|---|---|
+| Paulo | `paulo@lojacarro.com` | ADMIN |
+| Lucas | `lucas@lojacarro.com` | GERENTE |
+| Brunno | `brunno@lojacarro.com` | VENDEDOR |
+| Emanuel | `emanuel@lojacarro.com` | CLIENT |
+
+Senha de demonstração: o valor de `DEMO_USERS_PASSWORD` no `.env` (não existe senha no código; no banco fica em BCrypt).
+
+| Veículo | Ano | Preço | Cor (pela foto) | Km | Combustível / câmbio |
+|---|---|---|---|---|---|
+| Peugeot 208 | 2014 | R$ 35.900 | Branco | 78.000 | Flex / Manual |
+| Chevrolet Corsa Classic | 2012 | R$ 24.900 | Prata | 112.000 | Flex / Manual |
+| Nissan Sentra | 2012 | R$ 34.900 | Preto | 98.000 | Flex / CVT |
+| Toyota Corolla | 2020 | R$ 109.900 | Branco | 42.000 | Flex / CVT |
+| Ford Focus Hatch | 2018 | R$ 65.900 | Cinza | 61.000 | Flex / Automático |
+
+Todos nascem `DISPONIVEL`, com ano de fabricação igual ao ano do modelo e descrição fictícia.
+
+**Como as fotografias acompanham o JAR:** as cinco imagens (`classic.jpg`, `corolla.jpg`, `fordfous.jpg`, `peugeot.jpg`, `sentra.jpg`) ficam em
+`carros-api/src/main/resources/demo/fotos/` e portanto **dentro do `carros-api.jar`**. Ao cadastrar cada veículo, o inicializador lê a imagem do JAR e a grava em
+`UPLOADS_DIR` com `ArmazenamentoImagens` (o mesmo código do upload: tipo pelo conteúdo, limite de 5 MB, nome gerado por UUID); no banco fica só o nome do arquivo
+(nada de BLOB). Novas fotos enviadas pelo frontend continuam indo para `UPLOADS_DIR`, nunca para dentro do JAR. O computador do professor não precisa da pasta original das fotos.
+Se `UPLOADS_DIR` ainda não tiver o arquivo de um veículo existente (por exemplo, pasta apagada), basta enviar a foto de novo pelo frontend.
+
 ## 6. Validar a auditoria (RabbitMQ → logs-api → MySQL)
 
-1. Abra `http://localhost:8080`, entre como administrador e cadastre um veículo.
+1. Abra `http://localhost:8080`, entre como administrador (`paulo@lojacarro.com`) e cadastre ou edite um veículo.
 2. Menu **Logs de auditoria** → **Atualizar**: aparece `CARRO_CRIADO` com horário, usuário, ação e detalhes.
 3. No terminal da carros-api: `Evento enviado: ...`; no da logs-api: `Log salvo: ...`.
 4. No MySQL: `SELECT acao, usuario, ocorrido_em FROM log_operacao ORDER BY recebido_em DESC LIMIT 5;`
